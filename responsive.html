@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeChenMusic v2 — 响应式自适应</title>
+<style>
+/* ========================================
+   CSS VARIABLES — Dark / Light
+   ======================================== */
+:root {
+  --bg: #0D0D1A;
+  --bg2: #131328;
+  --card: #1A1A35;
+  --card-h: #222248;
+  --elev: #1E1E3A;
+  --input: #1A1A35;
+  --t1: #F0F0FF;
+  --t2: #8888AA;
+  --t3: #555570;
+  --accent: #FF6B35;
+  --accent-soft: rgba(255,107,53,0.15);
+  --grad: linear-gradient(135deg, #FF6B35, #FF3CAC);
+  --grad2: linear-gradient(135deg, #667eea, #764ba2);
+  --grad3: linear-gradient(135deg, #00C9FF, #92FE9D);
+  --blue: #4A9EFF;
+  --green: #00E68A;
+  --purple: #A855F7;
+  --pink: #FF3CAC;
+  --yellow: #FFD93D;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --glass: rgba(26,26,53,0.8);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+  --r: 20px;
+  --rs: 12px;
+  --rp: 100px;
+  --tr: 0.35s cubic-bezier(0.25,0.1,0.25,1);
+  --sidebar-w: 0px;
+  --mini-h: 68px;
+  --tab-h: 72px;
+}
+html.light {
+  --bg: #FAFAF5;
+  --bg2: #F0EFE8;
+  --card: #FFFFFF;
+  --card-h: #F5F5EE;
+  --elev: #FFFFFF;
+  --input: #F0EFE8;
+  --t1: #1A1A2E;
+  --t2: #666680;
+  --t3: #9999AA;
+  --border: rgba(0,0,0,0.06);
+  --border2: rgba(0,0,0,0.08);
+  --glass: rgba(255,255,255,0.85);
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif; scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--t1); overflow-x: hidden; transition: background var(--tr), color var(--tr); }
+
+/* ========================================
+   THEME TOGGLE
+   ======================================== */
+.theme-fab {
+  position: fixed; top: 16px; right: 16px; z-index: 99999;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: var(--shadow); transition: var(--tr); font-size: 18px;
+}
+.theme-fab:hover { transform: scale(1.1) rotate(15deg); }
+
+/* ========================================
+   RESPONSIVE LAYOUT — ONE UI, THREE BREAKPOINTS
+   ======================================== */
+
+/* --- SIDEBAR (hidden on phone) --- */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 72px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0; gap: 4px; z-index: 1000;
+  transition: var(--tr);
+}
+.sb-logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--grad); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+}
+.sb-item {
+  width: 56px; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 8px 4px; border-radius: 12px;
+  cursor: pointer; transition: var(--tr);
+}
+.sb-item svg { width: 22px; height: 22px; stroke: var(--t3); fill: none; stroke-width: 1.8; transition: var(--tr); }
+.sb-item span { font-size: 9px; font-weight: 600; color: var(--t3); transition: var(--tr); }
+.sb-item.on { background: var(--accent-soft); }
+.sb-item.on svg { stroke: var(--accent); }
+.sb-item.on span { color: var(--accent); }
+
+/* --- PHONE (<768px): sidebar hidden, bottom tabs --- */
+@media (max-width: 767px) {
+  .sidebar { display: none; }
+  :root { --sidebar-w: 0px; --tab-h: 72px; }
+  .bottom-tabs { display: flex !important; }
+  .main-wrap { padding-left: 0; padding-bottom: calc(var(--mini-h) + var(--tab-h)); }
+  .sec-hd h2 { font-size: 17px; }
+  .hero { min-height: 170px; border-radius: 18px; }
+  .hero .hero-title { font-size: 22px; }
+  .acard .ac-img { width: 130px; height: 130px; }
+  .acard { width: 130px; }
+  .vcard .vc-poster { width: 120px; height: 175px; }
+  .vcard { width: 120px; }
+  .genre-grid { grid-template-columns: 1fr 1fr; }
+  .t-2col { flex-direction: column; }
+  .t-col-side { width: 100%; }
+  .float-player { bottom: calc(var(--tab-h) + 8px); left: 10px; right: 10px; height: 62px; border-radius: 16px; }
+  .fp-art .disc { width: 50px; height: 50px; border-radius: 12px; }
+}
+
+/* --- TABLET (768px–1199px): sidebar visible, single content col --- */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .sidebar { display: flex; }
+  :root { --sidebar-w: 72px; }
+  .bottom-tabs { display: none !important; }
+  .main-wrap { padding-left: 72px; padding-bottom: calc(var(--mini-h) + 16px); }
+  .float-player { display: none !important; }
+  .t-player-bar { display: flex !important; }
+  .t-2col { flex-direction: row; }
+  .t-col-side { width: 260px; }
+}
+
+/* --- DESKTOP/CAR (>=1200px): wider sidebar, 2-col --- */
+@media (min-width: 1200px) {
+  .sidebar { display: flex; width: 80px; }
+  :root { --sidebar-w: 80px; }
+  .bottom-tabs { display: none !important; }
+  .main-wrap { padding-left: 80px; padding-bottom: calc(var(--mini-h) + 16px); }
+  .float-player { display: none !important; }
+  .t-player-bar { display: flex !important; }
+  .sb-logo { width: 44px; height: 44px; font-size: 20px; }
+  .sb-item { width: 60px; }
+  .acard .ac-img { width: 160px; height: 160px; }
+  .acard { width: 160px; }
+  .vcard .vc-poster { width: 145px; height: 210px; }
+  .vcard { width: 145px; }
+  .hero { min-height: 220px; }
+  .hero .hero-title { font-size: 30px; }
+  .t-2col { flex-direction: row; }
+  .t-col-side { width: 300px; }
+}
+
+/* --- CAR (>=1400px + forced dark): even wider --- */
+@media (min-width: 1400px) {
+  .hero .hero-title { font-size: 34px; }
+  .acard .ac-img { width: 180px; height: 180px; }
+  .acard { width: 180px; }
+  .vcard .vc-poster { width: 160px; height: 230px; }
+  .vcard { width: 160px; }
+}
+
+/* --- MAIN WRAP --- */
+.main-wrap {
+  min-height: 100vh;
+  padding-bottom: calc(var(--mini-h) + var(--tab-h));
+  transition: padding var(--tr);
+}
+
+/* --- CONTENT CONTAINER --- */
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* --- BOTTOM TABS (phone only) --- */
+.bottom-tabs {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--tab-h);
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  align-items: flex-start; justify-content: space-around;
+  padding-top: 10px; z-index: 1000;
+}
+.bt-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 3px; cursor: pointer; padding: 4px 14px; position: relative;
+  transition: var(--tr);
+}
+.bt-item svg { width: 24px; height: 24px; stroke: var(--t3); fill: none; stroke-width: 1.8; transition: var(--tr); }
+.bt-item span { font-size: 10px; font-weight: 600; color: var(--t3); transition: var(--tr); }
+.bt-item.on svg { stroke: var(--accent); }
+.bt-item.on span { color: var(--accent); }
+.bt-item.on::after {
+  content: ''; position: absolute; top: -10px;
+  width: 20px; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px;
+}
+
+/* --- TABLET MINI PLAYER BAR --- */
+.t-player-bar {
+  display: none;
+  position: fixed; bottom: 0;
+  left: var(--sidebar-w); right: 0;
+  height: var(--mini-h);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  align-items: center; padding: 0 24px; gap: 14px; z-index: 1000;
+}
+.tp-art { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+.tp-art .tp-fill { width: 100%; height: 100%; }
+.tp-info { flex: 1; min-width: 0; }
+.tp-info .tp-t { font-size: 14px; font-weight: 700; color: var(--t1); }
+.tp-info .tp-a { font-size: 11px; color: var(--t2); }
+.tp-ctrls { display: flex; gap: 10px; }
+.tp-ctrls button { border: none; background: none; cursor: pointer; padding: 4px; }
+.tp-ctrls button svg { width: 22px; height: 22px; fill: var(--t1); }
+.tp-ctrls .tp-play svg { fill: var(--accent); width: 28px; height: 28px; }
+.tp-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--border); }
+.tp-bar .tp-fill { height: 100%; width: 42%; background: var(--accent); }
+
+/* --- FLOAT PLAYER (phone only) --- */
+.float-player {
+  position: fixed;
+  bottom: calc(var(--tab-h) + 8px);
+  left: 10px; right: 10px;
+  height: 62px;
+  background: var(--card);
+  border: 1px solid var(--glass);
+  border-radius: 16px;
+  display: flex; align-items: center;
+  padding: 0 6px; gap: 0;
+  z-index: 999;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  overflow: hidden; cursor: pointer;
+  transition: var(--tr);
+}
+.float-player:active { transform: scale(0.98); }
+.fp-art { width: 50px; height: 50px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+.fp-art .disc { width: 50px; height: 50px; border-radius: 12px; background: var(--grad); animation: spin 8s linear infinite; animation-play-state: paused; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.float-player.playing .disc { animation-play-state: running; }
+.fp-info { flex: 1; min-width: 0; padding: 0 12px; }
+.fp-info .fp-t { font-size: 13px; font-weight: 700; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-info .fp-a { font-size: 11px; color: var(--t2); }
+.fp-ctrl { display: flex; gap: 2px; padding-right: 6px; }
+.fp-ctrl button { width: 36px; height: 36px; border: none; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; }
+.fp-ctrl button svg { width: 20px; height: 20px; fill: var(--t1); }
+.fp-ctrl .fp-play svg { fill: var(--accent); width: 26px; height: 26px; }
+.fp-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--border); }
+.fp-track .fp-fill { height: 100%; width: 35%; background: var(--accent); border-radius: 2px; }
+
+/* ========================================
+   COMMON COMPONENTS
+   ======================================== */
+
+/* Pill tabs */
+.pill-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; }
+.pill-tabs::-webkit-scrollbar { display: none; }
+.pill {
+  padding: 9px 18px; border-radius: var(--rp); font-size: 13px; font-weight: 600;
+  white-space: nowrap; cursor: pointer; transition: var(--tr);
+  border: 1.5px solid var(--border2); color: var(--t2); background: transparent; flex-shrink: 0;
+}
+.pill.on { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 12px rgba(255,107,53,0.3); }
+
+/* Search */
+.search-field {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border-radius: 16px;
+  background: var(--input); border: 1.5px solid var(--border);
+  cursor: pointer; transition: var(--tr); margin-bottom: 18px;
+}
+.search-field:hover { border-color: var(--accent); }
+.search-field svg { width: 18px; height: 18px; stroke: var(--t3); fill: none; stroke-width: 2; flex-shrink: 0; }
+.search-field .sf-ph { font-size: 14px; color: var(--t3); }
+
+/* Hero */
+.hero {
+  position: relative; border-radius: var(--r); overflow: hidden;
+  min-height: 190px; display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 24px; cursor: pointer;
+  margin-bottom: 22px; transition: var(--tr);
+}
+.hero .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(30px) brightness(0.4); transform: scale(1.2); }
+.hero .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(0,0,0,0.7) 100%); }
+.hero .hero-content { position: relative; z-index: 1; }
+.hero .hero-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  border-radius: var(--rp); background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px); color: #fff; font-size: 10px; font-weight: 700;
+  margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;
+}
+.hero .hero-title { font-size: 26px; font-weight: 900; color: #fff; line-height: 1.1; margin-bottom: 4px; }
+.hero .hero-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 14px; }
+.hero .hero-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px;
+  border-radius: var(--rp); background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+  transition: var(--tr); box-shadow: 0 4px 16px rgba(255,107,53,0.4);
+}
+.hero .hero-btn:hover { transform: scale(1.03); }
+.hero .hero-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+/* Section header */
+.sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sh h2 { font-size: 18px; font-weight: 800; color: var(--t1); }
+.sh .more { font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
+
+/* Horizontal scroll */
+.hsc {
+  display: flex; gap: 14px; overflow-x: auto;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  margin-bottom: 24px; padding-bottom: 4px;
+}
+.hsc::-webkit-scrollbar { height: 0; }
+.hsc > * { scroll-snap-align: start; flex-shrink: 0; }
+
+/* Album card */
+.acard { cursor: pointer; transition: var(--tr); }
+.acard:active { transform: scale(0.96); }
+.acard .ac-img { border-radius: 18px; overflow: hidden; position: relative; box-shadow: var(--shadow); }
+.acard .ac-img .ac-fill { width: 100%; height: 100%; }
+.acard .ac-name { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acard .ac-sub { font-size: 11px; color: var(--t2); margin-top: 2px; }
+
+/* Featured card */
+.feat-card {
+  width: 260px; height: 150px; border-radius: 22px; overflow: hidden;
+  position: relative; cursor: pointer; transition: var(--tr); flex-shrink: 0;
+}
+.feat-card:active { transform: scale(0.97); }
+.feat-card .fc-content {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 18px;
+}
+.feat-card .fc-tag {
+  display: inline-flex; padding: 3px 8px; border-radius: 6px;
+  background: var(--accent); color: #fff; font-size: 9px; font-weight: 800;
+  text-transform: uppercase; margin-bottom: 8px; width: fit-content;
+}
+.feat-card .fc-title { font-size: 18px; font-weight: 800; color: #fff; }
+.feat-card .fc-sub { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+/* Song row */
+.si {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px; cursor: pointer; transition: var(--tr);
+  border-radius: var(--rs);
+}
+.si:hover { background: var(--card); }
+.si .si-num { width: 22px; font-size: 14px; font-weight: 800; color: var(--t3); text-align: center; }
+.si .si-num.top { color: var(--accent); }
+.si .si-art { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+.si .si-art .si-fill { width: 100%; height: 100%; }
+.si .si-meta { flex: 1; min-width: 0; }
+.si .si-meta .si-title { font-size: 14px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si .si-meta .si-artist { font-size: 12px; color: var(--t2); margin-top: 2px; }
+.si .si-dur { font-size: 12px; color: var(--t3); }
+
+/* Video card */
+.vcard { cursor: pointer; transition: var(--tr); }
+.vcard:active { transform: scale(0.96); }
+.vcard .vc-poster { border-radius: 16px; overflow: hidden; position: relative; box-shadow: var(--shadow); }
+.vcard .vc-poster .vc-fill { width: 100%; height: 100%; }
+.vcard .vc-poster .vc-badge {
+  position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 8px;
+  background: rgba(255,107,53,0.9); color: #fff; font-size: 10px; font-weight: 700;
+}
+.vcard .vc-poster .vc-score {
+  position: absolute; bottom: 8px; right: 8px; padding: 3px 8px; border-radius: 8px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  color: var(--yellow); font-size: 11px; font-weight: 800;
+}
+.vcard .vc-title { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcard .vc-meta { font-size: 11px; color: var(--t2); margin-top: 2px; }
+
+/* Continue watching */
+.cw-card {
+  display: flex; gap: 14px; padding: 14px; background: var(--card);
+  border-radius: 18px; border: 1px solid var(--border);
+  cursor: pointer; transition: var(--tr); min-width: 260px;
+}
+.cw-card:active { transform: scale(0.98); }
+.cw-card .cw-poster { width: 88px; height: 64px; border-radius: 14px; overflow: hidden; flex-shrink: 0; position: relative; }
+.cw-card .cw-poster .cw-fill { width: 100%; height: 100%; }
+.cw-card .cw-poster .cw-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); }
+.cw-card .cw-poster .cw-play svg { width: 22px; height: 22px; fill: #fff; }
+.cw-card .cw-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.cw-card .cw-info .cw-t { font-size: 14px; font-weight: 700; color: var(--t1); }
+.cw-card .cw-info .cw-e { font-size: 11px; color: var(--t2); margin-top: 2px; }
+.cw-card .cw-info .cw-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.cw-card .cw-info .cw-bar .cw-fill { height: 100%; border-radius: 2px; }
+
+/* Genre grid */
+.genre-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 24px; }
+.genre-item {
+  padding: 18px 16px; border-radius: 18px; cursor: pointer;
+  transition: var(--tr); position: relative; overflow: hidden;
+}
+.genre-item:active { transform: scale(0.97); }
+.genre-item .gi-icon { font-size: 28px; margin-bottom: 8px; }
+.genre-item .gi-name { font-size: 15px; font-weight: 800; color: #fff; }
+.genre-item .gi-count { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+/* AB card */
+.ab-card { cursor: pointer; transition: var(--tr); }
+.ab-card:active { transform: scale(0.96); }
+.ab-card .ab-cover { border-radius: 18px; overflow: hidden; position: relative; box-shadow: var(--shadow); }
+.ab-card .ab-cover .ab-fill { width: 100%; height: 100%; }
+.ab-card .ab-cover .ab-ch {
+  position: absolute; bottom: 8px; right: 8px; padding: 3px 8px; border-radius: 8px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  color: #fff; font-size: 10px; font-weight: 700;
+}
+.ab-card .ab-name { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-card .ab-author { font-size: 11px; color: var(--t2); margin-top: 2px; }
+
+/* Narrator */
+.nar-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; width: 72px; }
+.nar-item .nar-avatar { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+.nar-item .nar-avatar .nar-fill { width: 100%; height: 100%; }
+.nar-item .nar-name { font-size: 12px; font-weight: 600; color: var(--t1); text-align: center; }
+.nar-item .nar-n { font-size: 10px; color: var(--t2); }
+
+/* Category pills */
+.cat-pills { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; }
+.cat-pills::-webkit-scrollbar { display: none; }
+.cat-pill {
+  padding: 10px 18px; border-radius: var(--rp); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: var(--tr); border: 1.5px solid var(--border2);
+  color: var(--t2); background: var(--card); white-space: nowrap; flex-shrink: 0;
+}
+.cat-pill.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Two col layout */
+.t-2col { display: flex; gap: 24px; align-items: flex-start; }
+.t-col-main { flex: 1; min-width: 0; }
+.t-col-side { flex-shrink: 0; position: sticky; top: 16px; }
+.t-side-card { background: var(--card); border-radius: 20px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
+.t-side-card .tsc-hd { font-size: 14px; font-weight: 800; color: var(--t1); margin-bottom: 14px; }
+
+/* Quick grid */
+.t-quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 24px; }
+.t-qi { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: var(--tr); }
+.t-qi:active { transform: scale(0.95); }
+.t-qi .t-qi-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.t-qi .t-qi-icon svg { width: 24px; height: 24px; stroke-width: 1.8; fill: none; }
+.t-qi span { font-size: 11px; font-weight: 600; color: var(--t2); }
+
+@media (max-width: 767px) {
+  .t-quick { grid-template-columns: repeat(3, 1fr); }
+  .t-2col { flex-direction: column; }
+  .t-col-side { width: 100%; }
+  .feat-card { width: 220px; height: 130px; }
+}
+
+/* Page visibility */
+.pp { display: none; }
+.pp.active { display: block; }
+
+/* Hsc padding */
+.hsc { padding: 0; }
+</style>
+</head>
+<body>
+
+<!-- Theme toggle -->
+<div class="theme-fab" onclick="document.documentElement.classList.toggle('light');this.textContent=document.documentElement.classList.contains('light')?'☀️':'🌙'">🌙</div>
+
+<!-- SIDEBAR (tablet+) -->
+<div class="sidebar">
+  <div class="sb-logo">L</div>
+  <div class="sb-item on" onclick="goPage('music')"><svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>首页</span></div>
+  <div class="sb-item" onclick="goPage('music')"><svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg><span>听歌</span></div>
+  <div class="sb-item" onclick="goPage('ab')"><svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span>听书</span></div>
+  <div class="sb-item" onclick="goPage('video')"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>电影</span></div>
+  <div class="sb-item" onclick="goPage('live')"><svg viewBox="0 0 24 24"><path d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"/></svg><span>电视</span></div>
+  <div style="flex:1;"></div>
+  <div class="sb-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>搜索</span></div>
+  <div class="sb-item"><svg viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>我的</span></div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <div class="content">
+
+    <!-- ===== MUSIC HOME ===== -->
+    <div class="pp active" id="pg-music">
+      <div class="pill-tabs">
+        <div class="pill on" onclick="switchTab(this,'music')">🎵 音乐</div>
+        <div class="pill" onclick="switchTab(this,'ab')">📖 有声书</div>
+        <div class="pill" onclick="switchTab(this,'video')">🎬 影视</div>
+      </div>
+
+      <div class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span class="sf-ph">搜索歌曲、歌手、专辑…</span></div>
+
+      <div class="hero">
+        <div class="hero-bg" style="background:linear-gradient(135deg,#667eea,#764ba2);"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-badge">✨ 今日推荐</div>
+          <div class="hero-title">每日30首</div>
+          <div class="hero-sub">根据你的听歌口味，AI 智能推荐</div>
+          <button class="hero-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>播放全部</button>
+        </div>
+      </div>
+
+      <div class="t-2col">
+        <div class="t-col-main">
+          <div class="sh"><h2>为你精选</h2><span class="more">换一批 ↻</span></div>
+          <div class="hsc">
+            <div class="feat-card" style="background:linear-gradient(135deg,#FF6B35,#FF3CAC);"><div class="fc-content"><div class="fc-tag">歌单</div><div class="fc-title">深夜情歌集</div><div class="fc-sub">128首 · 适合深夜独处</div></div></div>
+            <div class="feat-card" style="background:linear-gradient(135deg,#667eea,#764ba2);"><div class="fc-content"><div class="fc-tag">电台</div><div class="fc-title">华语流行</div><div class="fc-sub">24小时不间断</div></div></div>
+            <div class="feat-card" style="background:linear-gradient(135deg,#00C9FF,#92FE9D);"><div class="fc-content"><div class="fc-tag">歌单</div><div class="fc-title">运动燃脂</div><div class="fc-sub">64首 · 高能节奏</div></div></div>
+          </div>
+
+          <div class="sh"><h2>最新专辑</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#667eea,#764ba2);"></div></div><div class="ac-name">夜的第七章</div><div class="ac-sub">周杰伦</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#f093fb,#f5576c);"></div></div><div class="ac-name">Midnights</div><div class="ac-sub">Taylor Swift</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#4facfe,#00f2fe);"></div></div><div class="ac-name">最伟大的作品</div><div class="ac-sub">周杰伦</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#43e97b,#38f9d7);"></div></div><div class="ac-name">SOS</div><div class="ac-sub">SZA</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#fa709a,#fee140);"></div></div><div class="ac-name">UTOPIA</div><div class="ac-sub">Travis Scott</div></div>
+          </div>
+
+          <div class="sh"><h2>每日推荐</h2><span class="more">换一批 ↻</span></div>
+          <div class="si"><span class="si-num top">01</span><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);"></div></div><div class="si-meta"><div class="si-title">晴天</div><div class="si-artist">周杰伦</div></div><span class="si-dur">4:29</span></div>
+          <div class="si"><span class="si-num top">02</span><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#ffecd2,#fcb69f);"></div></div><div class="si-meta"><div class="si-title">起风了</div><div class="si-artist">买辣椒也用券</div></div><span class="si-dur">5:12</span></div>
+          <div class="si"><span class="si-num top">03</span><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);"></div></div><div class="si-meta"><div class="si-title">富士山下</div><div class="si-artist">陈奕迅</div></div><span class="si-dur">4:18</span></div>
+          <div class="si"><span class="si-num">04</span><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#d4fc79,#96e6a1);"></div></div><div class="si-meta"><div class="si-title">Blinding Lights</div><div class="si-artist">The Weeknd</div></div><span class="si-dur">3:20</span></div>
+          <div class="si"><span class="si-num">05</span><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#f6d365,#fda085);"></div></div><div class="si-meta"><div class="si-title">稻香</div><div class="si-artist">周杰伦</div></div><span class="si-dur">3:42</span></div>
+
+          <div class="sh" style="margin-top:24px;"><h2>歌单广场</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#ff9a9e,#fad0c4);"></div></div><div class="ac-name">深夜情歌集</div><div class="ac-sub">128首</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);"></div></div><div class="ac-name">通勤路上</div><div class="ac-sub">86首</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#89f7fe,#66a6ff);"></div></div><div class="ac-name">工作专注</div><div class="ac-sub">92首</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#fad0c4,#ffd1ff);"></div></div><div class="ac-name">运动燃脂</div><div class="ac-sub">64首</div></div>
+          </div>
+
+          <div class="sh"><h2>随机专辑</h2><span class="more">换一批 ↻</span></div>
+          <div class="hsc">
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#ffecd2,#fcb69f);"></div></div><div class="ac-name">范特西</div><div class="ac-sub">周杰伦</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);"></div></div><div class="ac-name">OK Computer</div><div class="ac-sub">Radiohead</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#d4fc79,#96e6a1);"></div></div><div class="ac-name">Channel Orange</div><div class="ac-sub">Frank Ocean</div></div>
+            <div class="acard"><div class="ac-img" style="width:140px;height:140px;"><div class="ac-fill" style="background:linear-gradient(135deg,#ff9a9e,#fecfef);"></div></div><div class="ac-name">Lemonade</div><div class="ac-sub">Beyoncé</div></div>
+          </div>
+
+          <div class="sh"><h2>最近播放</h2><span class="more">更多 ›</span></div>
+          <div class="si"><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#f6d365,#fda085);"></div></div><div class="si-meta"><div class="si-title">稻香</div><div class="si-artist">周杰伦</div></div><span class="si-dur">3:42</span></div>
+          <div class="si"><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee);"></div></div><div class="si-meta"><div class="si-title">光辉岁月</div><div class="si-artist">Beyond</div></div><span class="si-dur">4:55</span></div>
+          <div class="si"><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);"></div></div><div class="si-meta"><div class="si-title">晴天</div><div class="si-artist">周杰伦</div></div><span class="si-dur">4:29</span></div>
+          <div class="si"><div class="si-art"><div class="si-fill" style="background:linear-gradient(135deg,#ffecd2,#fcb69f);"></div></div><div class="si-meta"><div class="si-title">起风了</div><div class="si-artist">买辣椒也用券</div></div><span class="si-dur">5:12</span></div>
+
+          <div class="sh" style="margin-top:24px;"><h2>电台</h2><span class="more">更多 ›</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+            <div class="si" style="background:var(--card);border-radius:14px;padding:12px;"><div class="si-art" style="width:44px;height:44px;border-radius:12px;background:var(--grad);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">华语流行</div><div class="si-artist">24小时在线</div></div></div>
+            <div class="si" style="background:var(--card);border-radius:14px;padding:12px;"><div class="si-art" style="width:44px;height:44px;border-radius:12px;background:var(--grad2);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">古典音乐</div><div class="si-artist">24小时在线</div></div></div>
+            <div class="si" style="background:var(--card);border-radius:14px;padding:12px;"><div class="si-art" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#00C9FF,#92FE9D);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">电子舞曲</div><div class="si-artist">24小时在线</div></div></div>
+            <div class="si" style="background:var(--card);border-radius:14px;padding:12px;"><div class="si-art" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FBBF24,#F59E0B);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">民谣独立</div><div class="si-artist">24小时在线</div></div></div>
+          </div>
+        </div>
+
+        <!-- Side (tablet+: shows as side col; phone: hidden or stacked) -->
+        <div class="t-col-side">
+          <div class="t-side-card">
+            <div class="tsc-hd">最近播放</div>
+            <div class="si" style="padding:6px 0;"><div class="si-art" style="width:40px;height:40px;border-radius:10px;"><div class="si-fill" style="background:linear-gradient(135deg,#f6d365,#fda085);"></div></div><div class="si-meta"><div class="si-title" style="font-size:13px;">稻香</div><div class="si-artist">周杰伦</div></div></div>
+            <div class="si" style="padding:6px 0;"><div class="si-art" style="width:40px;height:40px;border-radius:10px;"><div class="si-fill" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee);"></div></div><div class="si-meta"><div class="si-title" style="font-size:13px;">光辉岁月</div><div class="si-artist">Beyond</div></div></div>
+            <div class="si" style="padding:6px 0;"><div class="si-art" style="width:40px;height:40px;border-radius:10px;"><div class="si-fill" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);"></div></div><div class="si-meta"><div class="si-title" style="font-size:13px;">晴天</div><div class="si-artist">周杰伦</div></div></div>
+          </div>
+          <div class="t-side-card">
+            <div class="tsc-hd">电台</div>
+            <div class="si" style="padding:8px 0;"><div class="si-art" style="width:40px;height:40px;border-radius:10px;background:var(--grad);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">华语流行</div><div class="si-artist">24小时</div></div></div>
+            <div class="si" style="padding:8px 0;"><div class="si-art" style="width:40px;height:40px;border-radius:10px;background:var(--grad2);"></div><div class="si-meta"><div class="si-title" style="font-size:13px;">古典音乐</div><div class="si-artist">24小时</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AUDIOBOOK ===== -->
+    <div class="pp" id="pg-ab">
+      <div class="pill-tabs">
+        <div class="pill" onclick="switchTab(this,'music')">🎵 音乐</div>
+        <div class="pill on" onclick="switchTab(this,'ab')">📖 有声书</div>
+        <div class="pill" onclick="switchTab(this,'video')">🎬 影视</div>
+      </div>
+      <div class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span class="sf-ph">搜索有声书、演播者…</span></div>
+
+      <div class="hero" style="min-height:180px;">
+        <div class="hero-bg" style="background:linear-gradient(135deg,#FF416C,#FF4B2B);"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-badge">🔥 热门</div>
+          <div class="hero-title">三体</div>
+          <div class="hero-sub">刘慈欣 · 王明军演播 · 86集</div>
+          <button class="hero-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>继续收听 · 第42集</button>
+        </div>
+      </div>
+
+      <div class="sh"><h2>继续收听</h2></div>
+      <div class="hsc">
+        <div class="cw-card"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#FF416C,#FF4B2B);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">三体</div><div class="cw-e">第42集 · 已听65%</div><div class="cw-bar"><div class="cw-fill" style="width:65%;background:var(--accent);"></div></div></div></div>
+        <div class="cw-card"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">红楼梦</div><div class="cw-e">第18集 · 已听32%</div><div class="cw-bar"><div class="cw-fill" style="width:32%;background:var(--yellow);"></div></div></div></div>
+      </div>
+
+      <div class="sh"><h2>分类</h2></div>
+      <div class="genre-grid">
+        <div class="genre-item" style="background:linear-gradient(135deg,#FF6B35,#FF3CAC);"><div class="gi-icon">📚</div><div class="gi-name">有声书</div><div class="gi-count">126 本</div></div>
+        <div class="genre-item" style="background:linear-gradient(135deg,#667eea,#764ba2);"><div class="gi-icon">🎤</div><div class="gi-name">评书</div><div class="gi-count">48 本</div></div>
+        <div class="genre-item" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);"><div class="gi-icon">😂</div><div class="gi-name">相声</div><div class="gi-count">35 本</div></div>
+        <div class="genre-item" style="background:linear-gradient(135deg,#00E68A,#00B8D4);"><div class="gi-icon">🧸</div><div class="gi-name">儿童</div><div class="gi-count">52 本</div></div>
+      </div>
+
+      <div class="sh"><h2>热门演播者</h2><span class="more">更多 ›</span></div>
+      <div class="hsc">
+        <div class="nar-item"><div class="nar-avatar"><div class="nar-fill" style="background:linear-gradient(135deg,#FF6B35,#FF3CAC);"></div></div><div class="nar-name">王明军</div><div class="nar-n">12部作品</div></div>
+        <div class="nar-item"><div class="nar-avatar"><div class="nar-fill" style="background:linear-gradient(135deg,#667eea,#764ba2);"></div></div><div class="nar-name">艾宝良</div><div class="nar-n">8部作品</div></div>
+        <div class="nar-item"><div class="nar-avatar"><div class="nar-fill" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);"></div></div><div class="nar-name">张震</div><div class="nar-n">6部作品</div></div>
+        <div class="nar-item"><div class="nar-avatar"><div class="nar-fill" style="background:linear-gradient(135deg,#00E68A,#00B8D4);"></div></div><div class="nar-name">孙一</div><div class="nar-n">5部作品</div></div>
+      </div>
+
+      <div class="sh"><h2>最近更新</h2><span class="more">更多 ›</span></div>
+      <div class="hsc">
+        <div class="ab-card"><div class="ab-cover" style="width:140px;height:140px;"><div class="ab-fill" style="background:linear-gradient(135deg,#667eea,#764ba2);"></div><span class="ab-ch">86集</span></div><div class="ab-name">三体</div><div class="ab-author">刘慈欣</div></div>
+        <div class="ab-card"><div class="ab-cover" style="width:140px;height:140px;"><div class="ab-fill" style="background:linear-gradient(135deg,#f093fb,#f5576c);"></div><span class="ab-ch">120集</span></div><div class="ab-name">红楼梦</div><div class="ab-author">曹雪芹</div></div>
+        <div class="ab-card"><div class="ab-cover" style="width:140px;height:140px;"><div class="ab-fill" style="background:linear-gradient(135deg,#4facfe,#00f2fe);"></div><span class="ab-ch">64集</span></div><div class="ab-name">白鹿原</div><div class="ab-author">陈忠实</div></div>
+        <div class="ab-card"><div class="ab-cover" style="width:140px;height:140px;"><div class="ab-fill" style="background:linear-gradient(135deg,#43e97b,#38f9d7);"></div><span class="ab-ch">45集</span></div><div class="ab-name">盗墓笔记</div><div class="ab-author">南派三叔</div></div>
+      </div>
+    </div>
+
+    <!-- ===== VIDEO ===== -->
+    <div class="pp" id="pg-video">
+      <div class="pill-tabs">
+        <div class="pill" onclick="switchTab(this,'music')">🎵 音乐</div>
+        <div class="pill" onclick="switchTab(this,'ab')">📖 有声书</div>
+        <div class="pill on" onclick="switchTab(this,'video')">🎬 影视</div>
+      </div>
+      <div class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span class="sf-ph">搜索电影、电视剧、综艺…</span></div>
+
+      <div class="hero" style="min-height:180px;">
+        <div class="hero-bg" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-badge">🔥 豆瓣热门</div>
+          <div class="hero-title">本周热播</div>
+          <div class="hero-sub">多源聚合 · 高清流畅</div>
+          <button class="hero-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>立即观看</button>
+        </div>
+      </div>
+
+      <div class="t-2col">
+        <div class="t-col-main">
+          <div class="sh"><h2>⏰ 继续观看</h2></div>
+          <div class="hsc">
+            <div class="cw-card"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">痴迷</div><div class="cw-e">第5集 · 已看45%</div><div class="cw-bar"><div class="cw-fill" style="width:45%;background:var(--pink);"></div></div></div></div>
+            <div class="cw-card"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#0f3460,#16213e);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">庆余年2</div><div class="cw-e">第12集 · 已看78%</div><div class="cw-bar"><div class="cw-fill" style="width:78%;background:var(--green);"></div></div></div></div>
+          </div>
+
+          <div class="cat-pills">
+            <div class="cat-pill on">🔥 热门</div>
+            <div class="cat-pill">🎬 电影</div>
+            <div class="cat-pill">📺 剧集</div>
+            <div class="cat-pill">🎭 动漫</div>
+            <div class="cat-pill">🎪 综艺</div>
+            <div class="cat-pill">📱 短剧</div>
+          </div>
+
+          <div class="sh"><h2>🔥 热门电影</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);"></div><span class="vc-badge">热播</span><span class="vc-score">⭐ 8.5</span></div><div class="vc-title">痴迷</div><div class="vc-meta">2025 · 剧情</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#16213e,#1a1a2e);"></div><span class="vc-badge">热播</span><span class="vc-score">⭐ 9.0</span></div><div class="vc-title">庆余年2</div><div class="vc-meta">2024 · 古装</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#0f3460,#533483);"></div><span class="vc-score">⭐ 7.8</span></div><div class="vc-title">森中有林</div><div class="vc-meta">2026 · 剧情</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#533483,#1a1a2e);"></div><span class="vc-score">⭐ 8.2</span></div><div class="vc-title">墨雨云间</div><div class="vc-meta">2024 · 古装</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#1a1a2e,#16213e);"></div><span class="vc-score">⭐ 7.5</span></div><div class="vc-title">哈尔滨1944</div><div class="vc-meta">2024 · 谍战</div></div>
+          </div>
+
+          <div class="sh"><h2>📺 热门剧集</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#16213e,#0f3460);"></div><span class="vc-badge">更新至32集</span><span class="vc-score">⭐ 8.8</span></div><div class="vc-title">与凤行</div><div class="vc-meta">2024 · 仙侠</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#1a1a2e,#533483);"></div><span class="vc-badge">全24集</span><span class="vc-score">⭐ 8.1</span></div><div class="vc-title">花间令</div><div class="vc-meta">2024 · 古装</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#0f3460,#16213e);"></div><span class="vc-score">⭐ 7.5</span></div><div class="vc-title">哈尔滨1944</div><div class="vc-meta">2024 · 谍战</div></div>
+          </div>
+
+          <div class="sh"><h2>🎭 热门动漫</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#533483,#0f3460);"></div><span class="vc-badge">更新至24集</span><span class="vc-score">⭐ 8.6</span></div><div class="vc-title">间谍过家家</div><div class="vc-meta">2024 · 搞笑</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#1a1a2e,#533483);"></div><span class="vc-score">⭐ 9.1</span></div><div class="vc-title">葬送的芙莉莲</div><div class="vc-meta">2024 · 奇幻</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#0f3460,#1a1a2e);"></div><span class="vc-score">⭐ 8.3</span></div><div class="vc-title">药屋少女</div><div class="vc-meta">2024 · 推理</div></div>
+          </div>
+
+          <div class="sh"><h2>🎪 热门综艺</h2><span class="more">更多 ›</span></div>
+          <div class="hsc">
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#16213e,#533483);"></div><span class="vc-score">⭐ 7.9</span></div><div class="vc-title">歌手2024</div><div class="vc-meta">2024 · 音乐</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#0f3460,#1a1a2e);"></div><span class="vc-score">⭐ 8.0</span></div><div class="vc-title">披荆斩棘</div><div class="vc-meta">2024 · 真人秀</div></div>
+            <div class="vcard"><div class="vc-poster" style="width:130px;height:190px;"><div class="vc-fill" style="background:linear-gradient(135deg,#533483,#16213e);"></div><span class="vc-score">⭐ 7.6</span></div><div class="vc-title">奔跑吧</div><div class="vc-meta">2024 · 综艺</div></div>
+          </div>
+        </div>
+
+        <div class="t-col-side">
+          <div class="t-side-card">
+            <div class="tsc-hd">⏰ 继续观看</div>
+            <div class="cw-card" style="min-width:auto;margin-bottom:10px;"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">痴迷</div><div class="cw-e">第5集 · 45%</div><div class="cw-bar"><div class="cw-fill" style="width:45%;background:var(--pink);"></div></div></div></div>
+            <div class="cw-card" style="min-width:auto;margin-bottom:10px;"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#0f3460,#16213e);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">庆余年2</div><div class="cw-e">第12集 · 78%</div><div class="cw-bar"><div class="cw-fill" style="width:78%;background:var(--green);"></div></div></div></div>
+            <div class="cw-card" style="min-width:auto;margin-bottom:10px;"><div class="cw-poster"><div class="cw-fill" style="background:linear-gradient(135deg,#533483,#1a1a2e);"></div><div class="cw-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div><div class="cw-info"><div class="cw-t">墨雨云间</div><div class="cw-e">第8集 · 32%</div><div class="cw-bar"><div class="cw-fill" style="width:32%;background:var(--yellow);"></div></div></div></div>
+          </div>
+          <div class="t-side-card">
+            <div class="tsc-hd">🔥 热门榜单</div>
+            <div class="si" style="padding:6px 0;"><span class="si-num top" style="font-size:12px;">01</span><div class="si-meta"><div class="si-title" style="font-size:13px;">痴迷</div><div class="si-artist">2025 · ⭐8.5</div></div></div>
+            <div class="si" style="padding:6px 0;"><span class="si-num top" style="font-size:12px;">02</span><div class="si-meta"><div class="si-title" style="font-size:13px;">庆余年2</div><div class="si-artist">2024 · ⭐9.0</div></div></div>
+            <div class="si" style="padding:6px 0;"><span class="si-num top" style="font-size:12px;">03</span><div class="si-meta"><div class="si-title" style="font-size:13px;">与凤行</div><div class="si-artist">2024 · ⭐8.8</div></div></div>
+            <div class="si" style="padding:6px 0;"><span class="si-num" style="font-size:12px;">04</span><div class="si-meta"><div class="si-title" style="font-size:13px;">花间令</div><div class="si-artist">2024 · ⭐8.1</div></div></div>
+            <div class="si" style="padding:6px 0;"><span class="si-num" style="font-size:12px;">05</span><div class="si-meta"><div class="si-title" style="font-size:13px;">墨雨云间</div><div class="si-artist">2024 · ⭐8.2</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LIVE ===== -->
+    <div class="pp" id="pg-live">
+      <div class="pill-tabs">
+        <div class="pill" onclick="switchTab(this,'music')">🎵 音乐</div>
+        <div class="pill" onclick="switchTab(this,'ab')">📖 有声书</div>
+        <div class="pill" onclick="switchTab(this,'video')">🎬 影视</div>
+        <div class="pill on">📺 直播</div>
+      </div>
+      <div class="sh"><h2>📺 直播频道</h2></div>
+      <p style="color:var(--t2);font-size:14px;">直播功能演示页 — 频道列表将在此展示</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- FLOAT PLAYER (phone) -->
+<div class="float-player playing">
+  <div class="fp-art"><div class="disc"></div></div>
+  <div class="fp-info"><div class="fp-t">晴天</div><div class="fp-a">周杰伦</div></div>
+  <div class="fp-ctrl">
+    <button><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <button class="fp-play"><svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+    <button><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="fp-track"><div class="fp-fill"></div></div>
+</div>
+
+<!-- TABLET MINI PLAYER BAR -->
+<div class="t-player-bar">
+  <div class="tp-art"><div class="tp-fill" style="background:var(--grad);"></div></div>
+  <div class="tp-info"><div class="tp-t">晴天</div><div class="tp-a">周杰伦 · 叶惠美</div></div>
+  <div class="tp-ctrls">
+    <button><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <button class="tp-play"><svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+    <button><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="tp-bar"><div class="tp-fill"></div></div>
+</div>
+
+<!-- BOTTOM TABS (phone) -->
+<div class="bottom-tabs">
+  <div class="bt-item on" onclick="goPage('music');btActive(this)"><svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>首页</span></div>
+  <div class="bt-item" onclick="btActive(this)"><svg viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg><span>收藏</span></div>
+  <div class="bt-item" onclick="btActive(this)"><svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg><span>乐库</span></div>
+  <div class="bt-item" onclick="btActive(this)"><svg viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>我的</span></div>
+</div>
+
+<!-- Breakpoint indicator -->
+<div style="position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--card);border:1px solid var(--border2);padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;color:var(--t2);pointer-events:none;">
+  <span class="bp-phone">📱 Phone (&lt;768px)</span>
+  <span class="bp-tablet" style="display:none;">📋 Tablet (768–1199px)</span>
+  <span class="bp-desktop" style="display:none;">🖥️ Desktop (≥1200px)</span>
+</div>
+<style>
+@media (max-width:767px) { .bp-phone{display:inline!important;} .bp-tablet,.bp-desktop{display:none!important;} }
+@media (min-width:768px) and (max-width:1199px) { .bp-phone,.bp-desktop{display:none!important;} .bp-tablet{display:inline!important;} }
+@media (min-width:1200px) { .bp-phone,.bp-tablet{display:none!important;} .bp-desktop{display:inline!important;} }
+</style>
+
+<script>
+function goPage(id) {
+  document.querySelectorAll('.pp').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  window.scrollTo(0, 0);
+  // Update sidebar
+  const map = {music:0,ab:2,video:3,live:4};
+  document.querySelectorAll('.sb-item').forEach((s,i) => s.classList.toggle('on', i === (map[id]??0)));
+}
+function switchTab(btn, id) {
+  btn.closest('.pp').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  goPage(id);
+}
+function btActive(el) {
+  document.querySelectorAll('.bt-item').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
